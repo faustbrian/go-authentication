@@ -3,6 +3,14 @@
 All notable changes follow [Keep a Changelog](https://keepachangelog.com/) and
 this project follows Semantic Versioning.
 
+## Unreleased
+
+### Added
+
+- Add typed identity proofs, opaque one-time and recovery codes, and the
+  authority that verifies signed sign-in and reauthentication evidence.
+  Keep original freshness, credential versions and authority provenance.
+
 ## 3.0.0 - 2026-10-23
 
 ### Removed

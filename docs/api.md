@@ -32,6 +32,15 @@ Challenge formatting is bounded by `MaxChallengeParameters`,
 `MinRefreshInterval`, `MaxRefreshInterval`, and `MaxRefreshWaiters`; zero
 values select safe defaults.
 
+For identity workflows, `NewOneTimeCode` and `NewRecoveryCode` return opaque
+values. Use their keyed digest operations at the intended challenge or command
+boundary; the two digest domains are not interchangeable. `AuthorityAuthenticator`
+verifies signed evidence against its configured source and original validity
+window. An `AuthenticatedProof` is valid only for the authority instance that
+issued it. A `Proof` or `ReauthenticationProof` by itself describes bindings;
+it is not a current authorization decision or a replacement for one-use
+consumption in the owning transaction.
+
 Credential sources read headers or explicitly named cookies only; root v3
 removed query-string sources because credential-bearing URLs can be retained
 outside this package.
