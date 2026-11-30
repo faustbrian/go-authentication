@@ -171,7 +171,11 @@ func TestReauthenticationAuthorityScopeClockAndZeroDenial(t *testing.T) {
 	if !errors.Is(a.ValidateReauthenticationProof(ctx, p, use), context.Canceled) {
 		t.Fatal("cancellation lost")
 	}
-	if a.ValidateReauthenticationProof(nil, p, use) == nil || ((*auth.AuthorityAuthenticator)(nil)).ValidateReauthenticationProof(context.Background(), p, use) == nil {
+	var absentContext context.Context
+	if a.ValidateReauthenticationProof(absentContext, p, use) == nil {
+		t.Fatal("nil context accepted")
+	}
+	if ((*auth.AuthorityAuthenticator)(nil)).ValidateReauthenticationProof(context.Background(), p, use) == nil {
 		t.Fatal("zero authority accepted")
 	}
 }
