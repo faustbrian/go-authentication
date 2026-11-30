@@ -92,7 +92,7 @@ func (p AuthenticatedProof) Bindings() AuthenticatedProofSpec {
 
 // Format redacts correlated authentication data for every formatting verb.
 func (AuthenticatedProof) Format(s fmt.State, _ rune) {
-	io.WriteString(s, "authentication.AuthenticatedProof(redacted)")
+	_, _ = io.WriteString(s, "authentication.AuthenticatedProof(redacted)")
 }
 
 // MarshalJSON denies accidental final-proof encoding. Use Bindings only within
@@ -104,7 +104,7 @@ func (AuthenticatedProof) MarshalText() ([]byte, error) { return nil, ErrInvalid
 
 // Format redacts original records and their signature from diagnostics.
 func (SignedSignInRecord) Format(s fmt.State, _ rune) {
-	io.WriteString(s, "authentication.SignedSignInRecord(redacted)")
+	_, _ = io.WriteString(s, "authentication.SignedSignInRecord(redacted)")
 }
 
 // SigningBytes returns the v1 domain-separated original successful-signin frame,

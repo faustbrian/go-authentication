@@ -38,20 +38,28 @@ func (c RecoveryCode) KeyedDigest(key [32]byte, binding []byte) ([32]byte, error
 }
 
 func keyedCodeDigest(secret func() string, key [32]byte, binding []byte, domain string) ([32]byte, error) {
-	if secret == nil || key == ([32]byte{}) || len(binding) < 1 || len(binding) > 4096 {
+	bindingLength := len(binding)
+	if secret == nil || key == ([32]byte{}) || bindingLength < 1 || bindingLength > 4096 {
+		return [32]byte{}, ErrInvalidProof
+	}
+	value := secret()
+	valueLength := len(value)
+	// Both opaque constructors cap the input at 256 bytes. Check that
+	// bound at the framing boundary before allocating or narrowing it.
+	if valueLength > 256 {
 		return [32]byte{}, ErrInvalidProof
 	}
 	h := hmac.New(sha256.New, key[:])
 	_, _ = h.Write([]byte(domain))
 	_, _ = h.Write([]byte{0})
 	var scopeLength [4]byte
-	binary.BigEndian.PutUint32(scopeLength[:], uint32(len(binding)))
+	binary.BigEndian.PutUint32(scopeLength[:], uint32(bindingLength))
 	_, _ = h.Write(scopeLength[:])
 	_, _ = h.Write(binding)
-	code := []byte(secret())
+	code := []byte(value)
 	defer clear(code)
 	var codeLength [2]byte
-	binary.BigEndian.PutUint16(codeLength[:], uint16(len(code)))
+	binary.BigEndian.PutUint16(codeLength[:], uint16(valueLength))
 	_, _ = h.Write(codeLength[:])
 	_, _ = h.Write(code)
 	var digest [32]byte

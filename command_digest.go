@@ -28,13 +28,14 @@ import (
 // use. Temporary mutable code bytes are cleared, but complete secret erasure
 // of Go's immutable storage or cryptographic state cannot be guaranteed.
 func (c OneTimeCode) CommandDigest(key [32]byte, fieldPath string) ([32]byte, error) {
-	if c.secret == nil || key == ([32]byte{}) || len(fieldPath) == 0 || len(fieldPath) > 4096 || !utf8.ValidString(fieldPath) {
+	pathLength := len(fieldPath)
+	if c.secret == nil || key == ([32]byte{}) || pathLength == 0 || pathLength > 4096 || !utf8.ValidString(fieldPath) {
 		return [32]byte{}, ErrInvalidProof
 	}
 	mac := hmac.New(sha256.New, key[:])
 	_, _ = mac.Write([]byte("identity-command-secret-v1"))
 	var lengths [8]byte
-	binary.BigEndian.PutUint32(lengths[:4], uint32(len(fieldPath)))
+	binary.BigEndian.PutUint32(lengths[:4], uint32(pathLength))
 	_, _ = mac.Write(lengths[:4])
 	_, _ = mac.Write([]byte(fieldPath))
 	code := []byte(c.secret())

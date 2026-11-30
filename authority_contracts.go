@@ -107,7 +107,7 @@ type ValidityDimensionKind string
 
 const (
 	// ValidityRootCredential binds source credential revocation.
-	ValidityRootCredential ValidityDimensionKind = "root-credential"
+	ValidityRootCredential ValidityDimensionKind = "root-credential" // #nosec G101 -- Public validity-dimension label, not credential material.
 	// ValidityRootGrant binds original grant revocation.
 	ValidityRootGrant ValidityDimensionKind = "root-grant"
 	// ValidityParentGrant binds an intermediate delegated grant.
