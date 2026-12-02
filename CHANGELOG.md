@@ -5,6 +5,12 @@ this project follows Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Make enum switches list every value and build authtest requests with an
+  explicit background context for the golib lint floor; behavior is
+  unchanged.
+
 ### Added
 
 - Add typed identity proofs, opaque one-time and recovery codes, and the

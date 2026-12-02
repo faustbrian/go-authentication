@@ -29,7 +29,7 @@ func TestFailedRemoteConstructorJoinsCanceledWorker(t *testing.T) {
 		go func() {
 			remote, err := NewRemote(ctx, "https://issuer.example.test/keys?private-query", WithHTTPClient(client), WithInitializationTimeout(time.Second))
 			if remote != nil {
-				_ = remote.Shutdown(context.Background())
+				_ = remote.Shutdown(context.WithoutCancel(ctx))
 			}
 			done <- err
 		}()

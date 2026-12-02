@@ -51,7 +51,7 @@ func TestMiddlewareAuthenticatesWithoutReadingBodyOrWrappingWriter(t *testing.T)
 		t.Fatalf("NewMiddleware() error = %v", err)
 	}
 	recorder := &interfaceRecorder{ResponseRecorder: httptest.NewRecorder()}
-	request := httptest.NewRequest(http.MethodPost, "/", body)
+	request := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/", body)
 	handler := middleware(http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if writer != recorder {
 			t.Fatalf("response writer was wrapped as %T", writer)
@@ -96,7 +96,7 @@ func TestMiddlewarePropagatesRequestCancellation(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	request := httptest.NewRequest(http.MethodGet, "/", nil).WithContext(ctx)
+	request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil).WithContext(ctx)
 	recorder := httptest.NewRecorder()
 	middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
 		t.Fatal("next handler called")
@@ -146,7 +146,7 @@ func TestMiddlewareFailsClosedWithChallengesAndRedaction(t *testing.T) {
 			}
 			called := false
 			recorder := httptest.NewRecorder()
-			middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true })).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+			middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { called = true })).ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 			if called {
 				t.Fatal("next handler called after authentication failure")
 			}
@@ -208,7 +208,7 @@ func TestOptionalMiddlewareAllowsOnlyAbsentCredentials(t *testing.T) {
 					t.Fatalf("anonymous principal = (%v, %v)", principal, ok)
 				}
 				writer.WriteHeader(http.StatusNoContent)
-			})).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+			})).ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 			if called != tt.wantNext || recorder.Code != tt.wantCode {
 				t.Fatalf("called=%v status=%d", called, recorder.Code)
 			}
@@ -245,7 +245,7 @@ func TestMiddlewareRejectsInvalidConfigurationAndResult(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
 		t.Fatal("next handler called")
-	})).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	})).ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 	if recorder.Code != http.StatusServiceUnavailable {
 		t.Fatalf("status = %d, want 503", recorder.Code)
 	}
@@ -273,7 +273,7 @@ func TestMiddlewareAcceptsStructDependenciesAndNilOption(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	middleware(http.HandlerFunc(func(writer http.ResponseWriter, _ *http.Request) {
 		writer.WriteHeader(http.StatusNoContent)
-	})).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	})).ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 	if recorder.Code != http.StatusNoContent {
 		t.Fatalf("status = %d", recorder.Code)
 	}
@@ -300,7 +300,7 @@ func TestMiddlewareContinuesPastNilOption(t *testing.T) {
 			t.Fatalf("anonymous principal = (%v, %v)", principal, ok)
 		}
 		writer.WriteHeader(http.StatusNoContent)
-	})).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	})).ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 	if recorder.Code != http.StatusNoContent {
 		t.Fatalf("status = %d", recorder.Code)
 	}
@@ -328,7 +328,7 @@ func TestMiddlewareTreatsMissingOrInvalidFailureChallengesAsUnavailable(t *testi
 		recorder := httptest.NewRecorder()
 		middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
 			t.Fatal("next handler called")
-		})).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+		})).ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 		if recorder.Code != http.StatusServiceUnavailable ||
 			len(recorder.Header().Values("WWW-Authenticate")) != 0 ||
 			recorder.Body.String() != "authentication unavailable\n" {
@@ -351,7 +351,7 @@ func TestMiddlewareTreatsMissingOrInvalidFailureChallengesAsUnavailable(t *testi
 	recorder := httptest.NewRecorder()
 	middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
 		t.Fatal("next handler called")
-	})).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	})).ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 	challenges := recorder.Header().Values("WWW-Authenticate")
 	if recorder.Code != http.StatusUnauthorized ||
 		len(challenges) != 1 || challenges[0] != `Bearer realm="api"` {
@@ -378,7 +378,7 @@ func TestMiddlewareUsesChallengeFromFailure(t *testing.T) {
 	recorder := httptest.NewRecorder()
 	middleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
 		t.Fatal("next handler called")
-	})).ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
+	})).ServeHTTP(recorder, httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 	if got := recorder.Header().Get("WWW-Authenticate"); got != `Bearer error="invalid_token"` {
 		t.Fatalf("WWW-Authenticate = %q", got)
 	}

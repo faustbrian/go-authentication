@@ -2,6 +2,14 @@
 
 All notable changes to this module are documented here.
 
+## Unreleased
+
+### Changed
+
+- Make enum switches list every value and derive the remote key set
+  cleanup context from the constructor context without its cancellation,
+  keeping the same timeout; behavior is unchanged.
+
 ## 2.0.0 - 2026-10-28
 
 ### Changed

@@ -95,7 +95,7 @@ func TestCategoricalPrivacyPreservesAuthentication(t *testing.T) {
 				t.Fatal("constructing decorated authenticator failed")
 			}
 			got, gotErr := wrapped.Authenticate(ctx, credential)
-			if calls != 1 || !reflect.DeepEqual(got, test.result) || gotErr != test.err {
+			if calls != 1 || !reflect.DeepEqual(got, test.result) || gotErr != test.err { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 				t.Fatal("logging changed authentication result or error")
 			}
 			assertRecord(t, &output, [3]string{"unknown", test.outcome, test.failure}, 0)

@@ -144,7 +144,7 @@ func TestInstrumentedAuthenticatorClassifiesFailureWithoutChangingIt(t *testing.
 		t.Fatalf("NewInstrumentedWithBegin() error = %v", err)
 	}
 	_, got := authenticator.Authenticate(context.Background(), authentication.NewBearerCredential("secret-token"))
-	if got != want {
+	if got != want { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 		t.Fatalf("Authenticate() error = %v, want original %v", got, want)
 	}
 	if event.Outcome != authentication.OutcomeFailed || event.Failure != authentication.FailureRejected {
@@ -208,7 +208,7 @@ func TestInstrumentedReportsAnonymousAndUnclassifiedFailures(t *testing.T) {
 				t.Fatalf("NewInstrumentedWithBegin() error = %v", err)
 			}
 			_, gotErr := authenticator.Authenticate(context.Background(), nil)
-			if gotErr != tt.err || event.Outcome != tt.wantOutcome || event.Failure != "" {
+			if gotErr != tt.err || event.Outcome != tt.wantOutcome || event.Failure != "" { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 				t.Fatalf("Authenticate() = error %v, event %#v", gotErr, event)
 			}
 		})

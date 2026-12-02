@@ -9,10 +9,13 @@ import (
 )
 
 func ExampleAuthenticator_backgroundConsumer() {
-	authenticator, _ := apikey.NewStatic([]apikey.Entry{{
+	authenticator, err := apikey.NewStatic([]apikey.Entry{{
 		ID: "worker", Key: "secret",
 		Principal: authentication.PrincipalSpec{Subject: "invoice-worker"},
 	}})
+	if err != nil {
+		panic(err)
+	}
 	result, err := authenticator.Authenticate(
 		context.Background(),
 		authentication.NewAPIKeyCredential("worker", "secret"),

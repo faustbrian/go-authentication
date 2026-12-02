@@ -15,7 +15,7 @@ func TestOpaqueStorageCopiesAndRetainsOnlyValidSecret(t *testing.T) {
 		t.Fatal("zero code is initialized")
 	}
 	for _, value := range []string{"1234567\n", "1234567é", "1234567 "} {
-		if _, err := NewRecoveryCode(value); err != ErrInvalidProof {
+		if _, err := NewRecoveryCode(value); err != ErrInvalidProof { //nolint:errorlint // the test asserts the exact sentinel is returned unwrapped.
 			t.Fatal("noncanonical recovery code accepted")
 		}
 	}

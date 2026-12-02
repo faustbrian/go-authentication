@@ -290,6 +290,8 @@ func (p ReauthenticationOrRecoveryProof) Validate(use ReauthenticationUse, allow
 			return ErrInvalidProof
 		}
 		return p.Recovery.Validate(use.ProofUse)
+	case ProofKindUnspecified:
+		fallthrough
 	default:
 		return ErrInvalidProof
 	}

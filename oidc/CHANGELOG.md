@@ -4,6 +4,11 @@ All notable changes to this module are documented here.
 
 ## Unreleased
 
+### Changed
+
+- Make enum switches list every value for the golib lint floor;
+  behavior is unchanged.
+
 ### Added
 
 - Explicit Google Accounts discovery-backed and caller-keyed constructors that

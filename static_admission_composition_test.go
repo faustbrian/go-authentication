@@ -49,7 +49,7 @@ func TestStaticByteAdmissionIsTerminalInComposite(t *testing.T) {
 func TestStaticByteAdmissionPreservesHTTPComposition(t *testing.T) {
 	for _, kind := range []string{"basic", "api_key", "bearer"} {
 		t.Run(kind, func(t *testing.T) {
-			request := httptest.NewRequest(http.MethodGet, "http://example.test/", nil)
+			request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "http://example.test/", nil)
 			var authenticator authentication.Authenticator
 			var source authenticationhttp.Source
 			var err error

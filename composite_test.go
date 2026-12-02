@@ -91,7 +91,7 @@ func TestCompositeStopsOnNonRejectedFailure(t *testing.T) {
 			if !errors.Is(err, tt.want) {
 				t.Fatalf("Authenticate() error = %v, want %v", err, tt.want)
 			}
-			if tt.name != "unclassified" && err != tt.err {
+			if tt.name != "unclassified" && err != tt.err { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 				t.Fatalf("Authenticate() error identity = %v, want original %v", err, tt.err)
 			}
 			if fallbackCalled {
@@ -194,7 +194,7 @@ func TestCompositeTreatsBareRejectionAndAbsentAsClassified(t *testing.T) {
 			if !errors.Is(err, tt.want) {
 				t.Fatalf("Authenticate() error = %v, want %v", err, tt.want)
 			}
-			if tt.name == "absent" && err != tt.err {
+			if tt.name == "absent" && err != tt.err { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 				t.Fatalf("Authenticate() error identity = %v, want original %v", err, tt.err)
 			}
 		})

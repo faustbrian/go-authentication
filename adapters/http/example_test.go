@@ -25,7 +25,7 @@ func ExampleNewMiddleware() {
 		principal, _ := authentication.PrincipalFromContext(request.Context())
 		fmt.Println(principal.Subject())
 	}))
-	request := httptest.NewRequest(http.MethodGet, "/", nil)
+	request := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
 	request.Header.Set("Authorization", "Bearer token")
 	handler.ServeHTTP(httptest.NewRecorder(), request)
 	// Output: service
@@ -43,6 +43,6 @@ func ExampleWithOptionalAnonymous() {
 		principal, found := authentication.PrincipalFromContext(request.Context())
 		fmt.Println(found, principal.IsAnonymous())
 	}))
-	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil))
 	// Output: true true
 }

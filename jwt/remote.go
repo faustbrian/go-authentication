@@ -169,7 +169,7 @@ func NewRemote(ctx context.Context, rawURL string, options ...RemoteOption) (*Re
 	)
 	// A newly constructed httprc client has not been started, which is the only
 	// condition under which this upstream constructor reports an error.
-	cache, _ := jwk.NewCache(context.Background(), resourceClient)
+	cache, _ := jwk.NewCache(context.Background(), resourceClient) //nolint:contextcheck // the cache outlives the constructor ctx and its refreshes reach the caller-supplied HTTP client, so it must not inherit constructor ctx values.
 	if err := cache.Register(initCtx, rawURL,
 		jwk.WithWaitReady(true),
 		jwk.WithHTTPClient(client),
@@ -182,7 +182,7 @@ func NewRemote(ctx context.Context, rawURL string, options ...RemoteOption) (*Re
 			cause = parentErr
 		}
 		initialFailure := keyProviderFailure(cause)
-		cleanupCtx, cancelCleanup := context.WithTimeout(context.Background(), configuration.initTimeout)
+		cleanupCtx, cancelCleanup := context.WithTimeout(context.WithoutCancel(ctx), configuration.initTimeout)
 		defer cancelCleanup()
 		if cleanupErr := cache.Shutdown(cleanupCtx); cleanupErr != nil {
 			return nil, errors.Join(initialFailure, keyProviderFailure(cleanupErr))
@@ -218,6 +218,11 @@ func validRemoteHTTPClient(client *http.Client) bool {
 	switch value.Kind() {
 	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
 		return !value.IsNil()
+	case reflect.Invalid, reflect.Bool, reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr,
+		reflect.Float32, reflect.Float64, reflect.Complex64, reflect.Complex128, reflect.Array, reflect.String,
+		reflect.Struct, reflect.UnsafePointer:
+		fallthrough
 	default:
 		return true
 	}

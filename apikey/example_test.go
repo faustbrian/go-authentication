@@ -9,10 +9,13 @@ import (
 )
 
 func ExampleStatic_Replace() {
-	authenticator, _ := apikey.NewStatic([]apikey.Entry{{
+	authenticator, err := apikey.NewStatic([]apikey.Entry{{
 		ID: "previous", Key: "old-secret",
 		Principal: authentication.PrincipalSpec{Subject: "service"},
 	}})
+	if err != nil {
+		panic(err)
+	}
 	_ = authenticator.Replace([]apikey.Entry{
 		{ID: "current", Key: "new-secret", Principal: authentication.PrincipalSpec{Subject: "service"}},
 		{ID: "previous", Key: "old-secret", Principal: authentication.PrincipalSpec{Subject: "service"}},

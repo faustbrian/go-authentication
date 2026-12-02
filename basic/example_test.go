@@ -9,10 +9,13 @@ import (
 )
 
 func ExampleNewStatic() {
-	authenticator, _ := basic.NewStatic([]basic.Entry{{
+	authenticator, err := basic.NewStatic([]basic.Entry{{
 		Username: "service", Password: "password",
 		Principal: authentication.PrincipalSpec{Subject: "service-account"},
 	}})
+	if err != nil {
+		panic(err)
+	}
 	result, err := authenticator.Authenticate(
 		context.Background(),
 		authentication.NewBasicCredential("service", "password"),

@@ -253,7 +253,7 @@ func TestAuthenticatorPreservesClassifiedRejection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New() error = %v", err)
 	}
-	if _, got := authenticator.Authenticate(context.Background(), authentication.NewBearerCredential("token")); got != want {
+	if _, got := authenticator.Authenticate(context.Background(), authentication.NewBearerCredential("token")); got != want { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 		t.Fatalf("Authenticate() error = %v, want original failure", got)
 	}
 }

@@ -434,7 +434,7 @@ func TestValidateBearerAndProviderFailureBoundaries(t *testing.T) {
 	validator = &Validator{provider: KeyProviderFunc(func(context.Context) (jwk.Set, error) {
 		return nil, want
 	})}
-	if _, err := validator.keySet(context.Background()); !errors.Is(err, ErrKeyProviderUnavailable) || err == want {
+	if _, err := validator.keySet(context.Background()); !errors.Is(err, ErrKeyProviderUnavailable) || err == want { //nolint:errorlint // the test asserts the error is not the private value itself.
 		t.Fatalf("keySet(classified failure) error = %v", err)
 	}
 	validator = &Validator{

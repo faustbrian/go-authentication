@@ -161,7 +161,7 @@ type HTTPFixture struct {
 // NewHTTPFixture creates a deterministic real HTTP fixture.
 func NewHTTPFixture(method, target string, body io.Reader) HTTPFixture {
 	return HTTPFixture{
-		Request:  httptest.NewRequest(method, target, body),
+		Request:  httptest.NewRequestWithContext(context.Background(), method, target, body),
 		Recorder: httptest.NewRecorder(),
 	}
 }

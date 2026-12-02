@@ -143,7 +143,7 @@ func TestFinalAuthenticationRejectsIncompleteForgedAndDifferentOriginalRecords(t
 			t.Fatal("malformed original framed")
 		}
 		a, _ := auth.NewAuthorityAuthenticator(config)
-		issuer, _ := auth.AuthenticatedProofIssuerFromAuthenticator(a)
+		issuer := succeeded[auth.AuthenticatedProofIssuer](t)(auth.AuthenticatedProofIssuerFromAuthenticator(a))
 		if p, err := issuer.IssueAuthenticatedProof(context.Background(), requested); !errors.Is(err, auth.ErrInvalidProof) || p != (auth.AuthenticatedProof{}) {
 			t.Fatal("malformed original minted proof")
 		}
@@ -162,7 +162,7 @@ func TestFinalAuthenticationRejectsIncompleteForgedAndDifferentOriginalRecords(t
 		}
 		s.signin.Signature = ed25519.Sign(key, b)
 		a, _ := auth.NewAuthorityAuthenticator(config)
-		issuer, _ := auth.AuthenticatedProofIssuerFromAuthenticator(a)
+		issuer := succeeded[auth.AuthenticatedProofIssuer](t)(auth.AuthenticatedProofIssuerFromAuthenticator(a))
 		if p, err := issuer.IssueAuthenticatedProof(context.Background(), requested); !errors.Is(err, auth.ErrInvalidProof) || p != (auth.AuthenticatedProof{}) {
 			t.Fatal("different signed original accepted")
 		}
@@ -173,7 +173,7 @@ func TestFinalAuthenticationRejectsIncompleteForgedAndDifferentOriginalRecords(t
 		config, s, _, _, requested := signinFixture(t)
 		mutate(&s.signin)
 		a, _ := auth.NewAuthorityAuthenticator(config)
-		issuer, _ := auth.AuthenticatedProofIssuerFromAuthenticator(a)
+		issuer := succeeded[auth.AuthenticatedProofIssuer](t)(auth.AuthenticatedProofIssuerFromAuthenticator(a))
 		if p, err := issuer.IssueAuthenticatedProof(context.Background(), requested); !errors.Is(err, auth.ErrInvalidProof) || p != (auth.AuthenticatedProof{}) {
 			t.Fatal("forged original accepted")
 		}
@@ -201,7 +201,7 @@ func (s delayedSigninSource) SignInAuthentication(ctx context.Context, id auth.P
 func TestFinalAuthenticationHonorsCancellationOutageAndOriginalExpiryAfterRead(t *testing.T) {
 	config, s, clock, _, requested := signinFixture(t)
 	a, _ := auth.NewAuthorityAuthenticator(config)
-	issuer, _ := auth.AuthenticatedProofIssuerFromAuthenticator(a)
+	issuer := succeeded[auth.AuthenticatedProofIssuer](t)(auth.AuthenticatedProofIssuerFromAuthenticator(a))
 	for _, ctx := range []context.Context{nil, func() context.Context { ctx, cancel := context.WithCancel(context.Background()); cancel(); return ctx }()} {
 		if p, err := issuer.IssueAuthenticatedProof(ctx, requested); !errors.Is(err, auth.ErrAuthenticationUnavailable) || p != (auth.AuthenticatedProof{}) {
 			t.Fatal("cancelled ingress accepted")
@@ -225,7 +225,7 @@ func TestFinalAuthenticationHonorsCancellationOutageAndOriginalExpiryAfterRead(t
 		config, s, clock, _, requested = signinFixture(t)
 		config.Source = delayedSigninSource{signinSource: s, clock: clock, delay: delay}
 		a, _ = auth.NewAuthorityAuthenticator(config)
-		issuer, _ = auth.AuthenticatedProofIssuerFromAuthenticator(a)
+		issuer = succeeded[auth.AuthenticatedProofIssuer](t)(auth.AuthenticatedProofIssuerFromAuthenticator(a))
 		if _, err := issuer.IssueAuthenticatedProof(context.Background(), requested); !errors.Is(err, auth.ErrAuthenticationUnavailable) {
 			t.Fatal("read clock budget ignored")
 		}
@@ -235,7 +235,7 @@ func TestFinalAuthenticationHonorsCancellationOutageAndOriginalExpiryAfterRead(t
 	config.Source = delayedSigninSource{signinSource: s, clock: clock, delay: time.Millisecond}
 	// Original signed expiry remains unchanged, including after a successful read.
 	a, _ = auth.NewAuthorityAuthenticator(config)
-	issuer, _ = auth.AuthenticatedProofIssuerFromAuthenticator(a)
+	issuer = succeeded[auth.AuthenticatedProofIssuer](t)(auth.AuthenticatedProofIssuerFromAuthenticator(a))
 	if _, err := issuer.IssueAuthenticatedProof(context.Background(), requested); !errors.Is(err, auth.ErrExpiredProof) {
 		t.Fatal("read renewed expiry")
 	}
@@ -244,7 +244,7 @@ func TestFinalAuthenticationHonorsCancellationOutageAndOriginalExpiryAfterRead(t
 	defer cancel()
 	config.Source = delayedSigninSource{signinSource: s, clock: clock, cancel: cancel}
 	a, _ = auth.NewAuthorityAuthenticator(config)
-	issuer, _ = auth.AuthenticatedProofIssuerFromAuthenticator(a)
+	issuer = succeeded[auth.AuthenticatedProofIssuer](t)(auth.AuthenticatedProofIssuerFromAuthenticator(a))
 	if _, err := issuer.IssueAuthenticatedProof(ctx, requested); !errors.Is(err, auth.ErrAuthenticationUnavailable) {
 		t.Fatal("cancelled read minted proof")
 	}
@@ -306,4 +306,16 @@ func FuzzSignedSignInRecordBounds(f *testing.F) {
 			t.Fatal("wrong signing domain")
 		}
 	})
+}
+
+// succeeded fails the test when a constructor returns an error.
+func succeeded[T any](t testing.TB) func(T, error) T {
+	t.Helper()
+	return func(value T, err error) T {
+		t.Helper()
+		if err != nil {
+			t.Fatalf("unexpected error = %v", err)
+		}
+		return value
+	}
 }

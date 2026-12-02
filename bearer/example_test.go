@@ -9,7 +9,7 @@ import (
 )
 
 func ExampleNew() {
-	authenticator, _ := bearer.New(bearer.ValidatorFunc(
+	authenticator, err := bearer.New(bearer.ValidatorFunc(
 		func(_ context.Context, token string) (authentication.Principal, error) {
 			if token != "opaque-token" {
 				return authentication.Principal{}, authentication.NewFailure(authentication.FailureRejected)
@@ -19,6 +19,9 @@ func ExampleNew() {
 			})
 		},
 	))
+	if err != nil {
+		panic(err)
+	}
 	result, err := authenticator.Authenticate(
 		context.Background(),
 		authentication.NewBearerCredential("opaque-token"),
@@ -29,10 +32,13 @@ func ExampleNew() {
 }
 
 func ExampleNewStatic() {
-	authenticator, _ := bearer.NewStatic([]bearer.Entry{
+	authenticator, err := bearer.NewStatic([]bearer.Entry{
 		{Token: "current", Principal: authentication.PrincipalSpec{Subject: "service"}},
 		{Token: "previous", Principal: authentication.PrincipalSpec{Subject: "service"}},
 	})
+	if err != nil {
+		panic(err)
+	}
 	result, err := authenticator.Authenticate(
 		context.Background(),
 		authentication.NewBearerCredential("previous"),

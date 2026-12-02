@@ -843,6 +843,8 @@ func cacheLifetime(header http.Header, minimum, maximum time.Duration) time.Dura
 			case cacheDirectiveMaxAge:
 				foundMaxAge = true
 				lifetime = seconds
+			case cacheDirectiveIgnore:
+				// Other values need no handling here.
 			}
 		}
 	}

@@ -1171,10 +1171,10 @@ func TestProviderErrorRedactionPreservesOnlyStableCancellation(t *testing.T) {
 	if err := redactedProviderError(canceled, errors.New("provider detail")); !errors.Is(err, context.Canceled) {
 		t.Fatalf("redactedProviderError(canceled context) = %v", err)
 	}
-	if err := redactedProviderError(context.Background(), fmt.Errorf("transport: %w", context.Canceled)); err != context.Canceled {
+	if err := redactedProviderError(context.Background(), fmt.Errorf("transport: %w", context.Canceled)); err != context.Canceled { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 		t.Fatalf("redactedProviderError(canceled transport) = %v", err)
 	}
-	if err := redactedProviderError(context.Background(), fmt.Errorf("transport: %w", context.DeadlineExceeded)); err != context.DeadlineExceeded {
+	if err := redactedProviderError(context.Background(), fmt.Errorf("transport: %w", context.DeadlineExceeded)); err != context.DeadlineExceeded { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 		t.Fatalf("redactedProviderError(deadline transport) = %v", err)
 	}
 }

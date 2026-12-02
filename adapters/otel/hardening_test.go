@@ -174,7 +174,7 @@ func TestCapturedTelemetryExcludesAuthenticationMaterialAndFailureText(t *testin
 		context.Background(),
 		authentication.NewBearerCredential(canaries[0]),
 	)
-	if gotErr != want || gotResult.State() != authentication.ResultAnonymous {
+	if gotErr != want || gotResult.State() != authentication.ResultAnonymous { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 		t.Fatalf("Authenticate() = result %#v, error %v; want original result and error", gotResult, gotErr)
 	}
 
@@ -371,7 +371,7 @@ func TestSDKExporterErrorsDoNotChangeAuthenticationResult(t *testing.T) {
 		context.Background(),
 		authentication.NewBearerCredential("credential canary"),
 	)
-	if gotErr != want || gotResult.State() != authentication.ResultAnonymous {
+	if gotErr != want || gotResult.State() != authentication.ResultAnonymous { //nolint:errorlint // the test asserts the exact error value is returned unchanged.
 		t.Fatalf("Authenticate() = result %#v, error %v; want original result and error", gotResult, gotErr)
 	}
 }
