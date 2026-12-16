@@ -1,0 +1,26 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "remote.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "979f792e8e41dca9ee55c7c3c9894545cc198448a3cc270db56a7b3c150724dc",
+      "count": 1
+    },
+    {
+      "rule_id": "shutdown-with-done-context",
+      "path": "remote_internal_test.go",
+      "message_key": "shutdown-with-done-context",
+      "source_fingerprint": "4db21b13c1b271452661408e07201fbda523a4d0f7a8d9d64a44fcd3c4a8aff2",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "validator.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "cf2de2e980e343bd2b1a8e3249a54f2c8b97ddf33ff8c14c6eb96f89d4cb92ae",
+      "count": 1
+    }
+  ]
+}
