@@ -16,6 +16,20 @@
       "count": 2
     },
     {
+      "rule_id": "http/client-timeout",
+      "path": "remote.go",
+      "message_key": "httpclienttimeout",
+      "source_fingerprint": "b132f33dbf6618e5c6e19a69d15b83913bb26a601ea0f11aa4df72759167f3b8",
+      "count": 1
+    },
+    {
+      "rule_id": "http/no-default-client",
+      "path": "remote.go",
+      "message_key": "nodefaulthttp",
+      "source_fingerprint": "4004d657457d658d0ffdff24c5c91b6ac756a2b78843ba6daac8fd35a6faf67b",
+      "count": 1
+    },
+    {
       "rule_id": "missing-enum-switch-case",
       "path": "remote.go",
       "message_key": "missing-cases",

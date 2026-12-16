@@ -2,6 +2,27 @@
   "schema_version": 2,
   "entries": [
     {
+      "rule_id": "context/no-background",
+      "path": "remote.go",
+      "message_key": "nobackground",
+      "source_fingerprint": "9335ae436a321181034e55b506b99dbd580a8a3f1e9adfa87b25cf93afa5a294",
+      "count": 2
+    },
+    {
+      "rule_id": "http/client-timeout",
+      "path": "remote.go",
+      "message_key": "httpclienttimeout",
+      "source_fingerprint": "80e97bfaf3636c182164a3a3a121b01a534066747139d7ce55f350bad43c68fd",
+      "count": 1
+    },
+    {
+      "rule_id": "http/no-default-client",
+      "path": "remote.go",
+      "message_key": "nodefaulthttp",
+      "source_fingerprint": "8bb16a7ba162fe4fed7213305a9a1c39a0e609b1830017a9454e0b5a56fc7b90",
+      "count": 1
+    },
+    {
       "rule_id": "missing-enum-switch-case",
       "path": "remote.go",
       "message_key": "missing-cases",
