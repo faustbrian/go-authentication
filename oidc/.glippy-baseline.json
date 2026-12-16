@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "nil-flow",
+      "path": "example_test.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "ad2347aa159ed8ccccd99592c2c6faa8fba1715cecab0f4c39729e6e142d18ce",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "example_test.go",
+      "message_key": "nil-method-call",
+      "source_fingerprint": "ad2347aa159ed8ccccd99592c2c6faa8fba1715cecab0f4c39729e6e142d18ce",
+      "count": 2
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "remote.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "187d82be1261d9bbe6693e263ff725c815801541e2d85708c2b399bf26cdbadc",
+      "count": 1
+    },
+    {
+      "rule_id": "missing-enum-switch-case",
+      "path": "validator.go",
+      "message_key": "missing-cases",
+      "source_fingerprint": "bdffee877b932fa897a84df4f1e3b8fda0a81d1e10e768198bde5de3b2796ca5",
+      "count": 1
+    }
+  ]
+}
