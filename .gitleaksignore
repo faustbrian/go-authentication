@@ -1,0 +1,8 @@
+# Reviewed public values formerly allowlisted in the central golib secrets policy.
+# Generated with golib secrets check --print-fingerprints.
+d9f5132c7f682a4c84d3cba3c0b07243dd841b3e:testdata/shared-issuer/openssl-eddsa.json:jwt:4
+d9f5132c7f682a4c84d3cba3c0b07243dd841b3e:testdata/shared-issuer/openssl-eddsa.json:jwt:5
+d9f5132c7f682a4c84d3cba3c0b07243dd841b3e:testdata/shared-issuer/openssl-eddsa.json:jwt:6
+d9f5132c7f682a4c84d3cba3c0b07243dd841b3e:testdata/shared-issuer/openssl-eddsa.json:jwt:7
+d9f5132c7f682a4c84d3cba3c0b07243dd841b3e:testdata/shared-issuer/openssl-eddsa.json:jwt:8
+d9f5132c7f682a4c84d3cba3c0b07243dd841b3e:testdata/shared-issuer/openssl-eddsa.json:jwt:9
