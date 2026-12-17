@@ -59,5 +59,3 @@ go test -run '^Example' ./...
 (cd adapters/otel && go test -run '^Example' ./...)
 ```
 
-See the [v2 source documentation audit](source-documentation-audit.md), a
-historical snapshot, for module/variant ownership and limitations at v2.

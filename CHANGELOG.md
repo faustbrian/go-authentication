@@ -5,6 +5,16 @@ this project follows Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+
+- Run CI with this repository's own `scripts/check.sh` and standard
+  tools pinned in `tools/go.mod`: `go vet`, race-enabled tests, glippy,
+  govulncheck, gosec, gitleaks and apidiff. The repository no longer
+  depends on go-library-tools; `.golib.yaml`, `modules.json`,
+  `packages.json`, the golib Makefile targets, the cspell setup, the API
+  text baselines, `verification/package.mk`, the root-qualification job
+  and the `.verification` evidence are removed.
+
 ### Added
 
 - Add typed identity proofs, opaque one-time and recovery codes, and the

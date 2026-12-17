@@ -34,9 +34,9 @@ facades and legacy instrumentation contract. The published root v2 release
 used the `/v2` suffix for its narrower Principal and static-credential
 admission contract. Root v1 and v2 remain
 published but receive no further releases; the `jwt/v2`, `oidc/v2` and
-`adapters/otel/v2` optional modules bind root v3. The active root
-baseline is `api/root-v3.txt`; `api/root.txt` and `api/root-v2.txt` record
-the published v1 and v2 roots.
+`adapters/otel/v2` optional modules bind root v3. CI compares the
+active root v3 API with the pull request base; the published v1 and v2 roots
+are their tagged releases.
 
 Root v3 removed the Start-named `Instrumenter`, `NewInstrumented` and
 `Clock`; implement `BeginInstrumenter.Begin`, use `NewInstrumentedWithBegin`

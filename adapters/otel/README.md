@@ -84,10 +84,6 @@ the
 [changelog](CHANGELOG.md), [support policy](../../SUPPORT.md), and
 [migration guidance](docs/reference.md#compatibility-and-migration).
 
-For ecosystem-wide package selection, construction, ownership, and lifecycle
-guidance, see the versioned [Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
-and its [Service edge family](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/design-language.md#package-families-and-selection).
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
