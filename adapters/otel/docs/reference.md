@@ -188,7 +188,7 @@ secret-safe surface.
 
 ## Compatibility and migration
 
-The public Go API is tracked by `api/v2.txt`; `api/baseline.txt` records v1. Applications own the
+CI compares the public Go API with the pull request base. Applications own the
 providers, so changing exporters or SDK processors does not require an
 `authotel` migration. When a telemetry convention major version changes,
 migration guidance will identify query, dashboard, alert, and collector changes
@@ -244,15 +244,9 @@ attributes, and completion interpretation.
 
 ## Development
 
-From the repository root, run the affected module contract with:
-
-```sh
-golib check --module adapters/otel
-```
-
-The module requires exact statement coverage and exact viable-mutant kills in
-addition to formatting, analysis, race, fuzz, security, compatibility,
-documentation, and benchmark gates.
+From the repository root, `scripts/check.sh` runs vet, race-enabled tests,
+lint, vulnerability and gosec scans for this module, and CI adds API
+compatibility and a fuzz smoke.
 
 ## Related packages
 

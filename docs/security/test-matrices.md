@@ -31,20 +31,14 @@ sources are `adapters/http/interoperability_test.go`,
 
 | Gate | Command |
 | --- | --- |
-| Bounded local checks, deterministic tests and fuzz seeds | `make check` |
-| Pinned RFC vector identity/digests and two focused protocol tests | `make conformance` (also required by ordinary Make and CI) |
-| Two selected JWT shutdown race tests | `make check` |
+| Vet, race-enabled tests (with the `integration` tag), lint, vulnerability and gosec scans | `scripts/check.sh` |
+| Pinned RFC vector identity/digests and two focused protocol tests | `make conformance` (also run in CI) |
+| Keycloak provider interoperability (Docker) | `make -C oidc interoperability` (also run in CI) |
 | Explicit active JWT parser smoke | `(cd jwt && GOWORK=off go test . -run '^$' -fuzz '^FuzzInspectCompactJWT$' -fuzztime=2s -timeout=2m)` |
-| Repository/cohesion checks plus bounded local verification | `make ci` |
-| Original coverage, full fuzz, mutation, benchmarks, conformance and interoperability | `make check-full` |
-| API compatibility | `golib api check` |
-| Online specification authority | `golib specification check --online` |
+| API compatibility | `API_BASE=<commit> scripts/check.sh api` |
 | Reproducible archive | build twice and compare SHA-256 output |
 
-Base-free local checks do not run active fuzz campaigns; changed-source CI
-selects bounded active smoke for affected targets. Keep external-provider and
-container prerequisites for the explicit interoperability route. Release
-qualification remains available locally through `golib release dry-run`.
+CI runs a 10,000-iteration fuzz smoke for each fuzz target.
 
 Benchmarks in the repository cover static authentication, extraction, JWT,
 and OIDC validation. They are regression signals rather than timing-side-

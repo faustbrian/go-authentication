@@ -7,7 +7,7 @@ expected_version="26.3.2"
 fixture="${root}/oidc/testdata/keycloak-26.3.2-realm.json"
 run_directory="$(mktemp -d)"
 token_file="${run_directory}/id-token"
-container="golib-oidc-keycloak-${$}-${RANDOM}"
+container="oidc-keycloak-${$}-${RANDOM}"
 
 cleanup() {
     docker rm -f "${container}" >/dev/null 2>&1 || true

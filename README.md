@@ -143,25 +143,15 @@ The authentication-versus-authorization boundary is documented in
 Security reports follow [SECURITY.md](SECURITY.md), and contributions follow
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
-For ecosystem-wide package selection, construction, ownership, and lifecycle
-guidance, see the versioned [Golib ecosystem index](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/README.md)
-and its [Service edge family](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/design-language.md#package-families-and-selection).
-
 ## Development
 
 Use Go 1.27.2 and start with `GOWORK=off go test ./...` in the affected module.
-Install the published `golib` release declared by `.golib.yaml`, without building
-it from source. `make check` and `make ci` are bounded ordinary routes across
-four modules, including the pinned RFC vector guard and selected JWT shutdown
-race tests. The catalog has no required external services; OIDC retains its
-`integration` tag and configured-provider skip behavior.
-
-Base-free local checks run deterministic fuzz seeds/corpus, not active fuzz
-campaigns. Use a focused native 2-second fuzz command for an affected parser;
-changed-source CI selects active smoke for affected targets. `make check-full`
-retains full campaigns, including explicit provider interoperability. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for standalone commands, optional one-package
-mutation and local release qualification.
+`scripts/check.sh` runs the same checks as CI across the four modules, with the
+`integration` tag; the configured-provider tests skip unless their environment
+is set. CI also runs the pinned RFC vector guard, the Keycloak provider
+interoperability check and a fuzz smoke. Use a focused native 2-second fuzz
+command for an affected parser. See [CONTRIBUTING.md](CONTRIBUTING.md) for
+standalone commands.
 
 ## License
 

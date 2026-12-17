@@ -176,7 +176,7 @@ claims; then configure the narrowest observed policy and reject legacy tokens
 that do not satisfy it.
 
 The module follows stable v2 compatibility. Public API compatibility is checked
-against the repository's `api/jwt-v2.txt`; `api/baseline.txt` records v1; breaking changes require a new major release and
+against the pull request base in CI; breaking changes require a new major release and
 explicit migration guidance. The package follows the pinned JWX algorithm registry; review that
 dependency and this algorithm list when upgrading it.
 
