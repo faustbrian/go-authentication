@@ -116,6 +116,7 @@ func TestPublicRemoteKeySetBoundsDirectSignatureInputs(t *testing.T) {
 			t.Fatal("invalid or oversized direct signature input was accepted")
 		}
 	}
+	//glippy:ignore nil-context -- Intentional invalid input verifies the public signature verifier rejects a nil context.
 	if payload, err := keys.VerifySignature(nil, valid); err == nil || payload != nil {
 		t.Fatal("nil direct signature context was accepted")
 	}
@@ -140,6 +141,7 @@ func TestPublicRemoteKeySetRejectsWrongDiscoveryIssuer(t *testing.T) {
 	if keys, err := authoidc.NewRemoteKeySet(t.Context(), authoidc.Config{}); !errors.Is(err, authentication.ErrInvalidConfiguration) || keys != nil {
 		t.Fatal("invalid configuration returned a key collaborator", err)
 	}
+	//glippy:ignore nil-context -- Intentional invalid input verifies the public constructor rejects a nil context.
 	if keys, err := authoidc.NewRemoteKeySet(nil, config); !errors.Is(err, authentication.ErrInvalidConfiguration) || keys != nil {
 		t.Fatal("nil constructor context returned a key collaborator", err)
 	}
