@@ -141,6 +141,22 @@ tenant values are exposed through the principal's typed accessors.
 
 ## Discovery, cache, and rotation
 
+`NewRemoteKeySet(ctx, config)` returns the same signature-only `KeySet`
+collaborator used by `New`, for reuse by existing ID-token owners. It validates
+the complete configuration and performs the same initial discovery and key
+fetch. Reuse one returned set to retain the cache and retired-key history;
+calling the constructor again creates an independent cache. `ClientID`, nonce
+and claim policy are not enforced by `VerifySignature`. The consumer must still
+validate issuer, audience, times, nonce and token hash bindings, for example
+through `NewWithKeySet`.
+
+Direct `VerifySignature` calls reject nil/canceled contexts, empty tokens and
+inputs over `MaxTokenBytes` before parsing. They return only the original signed
+payload on success and a redacted error without a payload on failure. Constructor
+errors retain `New`'s classifications; direct signature errors are the upstream
+`KeySet` contract, not authenticated-principal results. No close operation or
+background worker is added.
+
 Initialization is synchronous and fails closed unless both valid provider
 metadata and a valid non-empty JWKS are available. Redirects are disabled.
 Response bodies are bounded after transport decompression, HTTP requests have

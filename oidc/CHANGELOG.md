@@ -6,6 +6,11 @@ All notable changes to this module are documented here.
 
 ### Added
 
+- `NewRemoteKeySet` exposes the existing bounded discovery-backed signature
+  verifier for explicit reuse by OAuth/OIDC consumers. The shared cache retains
+  rotation, freshness and retired-key policy; direct calls enforce token size
+  and cancellation. Full ID-token claim validation remains with the consumer.
+
 - Explicit Google Accounts discovery-backed and caller-keyed constructors that
   accept only Google's two documented signed ID-token issuer forms and project
   one canonical issuer/subject identity. Existing constructors remain strict;

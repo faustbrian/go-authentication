@@ -53,6 +53,31 @@ const maximumTrackedJWKs = 4 * maximumJWKCount
 // API is provided; no use of last good keys after stale-refresh failure is
 // promised. Custom transport/clock blocking or panic is not preempted.
 func New(ctx context.Context, configuration Config) (*Validator, error) {
+	keySet, err := NewRemoteKeySet(ctx, configuration)
+	if err != nil {
+		return nil, err
+	}
+	return NewWithKeySet(configuration, keySet)
+}
+
+// NewRemoteKeySet discovers the exact configured issuer and returns its existing
+// bounded, synchronous signature verifier for explicit composition. It applies
+// the same Config validation, initial discovery/key fetch, refresh bounds,
+// concurrency and caller-owned HTTP egress policy as New. No background worker
+// or separate cache is created. Reuse the returned collaborator to retain its
+// freshness, rotation and retired-key history; no Close is required.
+//
+// VerifySignature honors cancellation and MaxTokenBytes before parsing. It
+// returns only the original signed payload, not a validated identity. Issuer,
+// audience, times, nonce and token bindings still require NewWithKeySet or the
+// consuming protocol's full ID-token validator. Config's ClientID and claim
+// policy are validated but are not enforced by this signature-only interface.
+// Discovery/configuration failures retain New's error classifications; direct
+// signature failures return no payload and never include token/provider text.
+func NewRemoteKeySet(ctx context.Context, configuration Config) (upstreamoidc.KeySet, error) {
+	if ctx == nil {
+		return nil, fmt.Errorf("%w: OIDC context", authentication.ErrInvalidConfiguration)
+	}
 	if err := ctx.Err(); err != nil {
 		return nil, authentication.NewFailure(authentication.FailureUnavailable,
 			authentication.WithFailureCause(err))
@@ -89,6 +114,7 @@ func New(ctx context.Context, configuration Config) (*Validator, error) {
 		issuer: configuration.Issuer, insecureHTTP: configuration.InsecureHTTP,
 		algorithms: joseAlgorithms(configuration.Algorithms), allowed: algorithms,
 		maxBodyBytes: configuration.MaxHTTPBodyBytes, maxKeys: configuration.MaxKeys,
+		maxTokenBytes:      configuration.MaxTokenBytes,
 		jitter:             rand.Uint64(), // #nosec G404 -- Per-instance refresh scheduling only, never credentials, keys, nonces, or authorization decisions.
 		clock:              configuration.Clock,
 		minRefreshInterval: configuration.MinRefreshInterval,
@@ -99,7 +125,7 @@ func New(ctx context.Context, configuration Config) (*Validator, error) {
 		return nil, authentication.NewFailure(authentication.FailureUnavailable,
 			authentication.WithFailureCause(redactedProviderError(discoveryContext, err)))
 	}
-	return NewWithKeySet(configuration, keySet)
+	return keySet, nil
 }
 
 func discoverProvider(
@@ -326,6 +352,7 @@ type remoteKeySet struct {
 	allowed            map[string]struct{}
 	maxBodyBytes       int64
 	maxKeys            int
+	maxTokenBytes      int
 	jitter             uint64
 	clock              clockpkg.Clock
 	minRefreshInterval time.Duration
@@ -358,6 +385,19 @@ func (set *remoteKeySet) initialize(ctx context.Context) error {
 }
 
 func (set *remoteKeySet) VerifySignature(ctx context.Context, rawToken string) ([]byte, error) {
+	if ctx == nil {
+		return nil, errors.New("invalid OIDC signature context")
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	maximumBytes := set.maxTokenBytes
+	if maximumBytes == 0 {
+		maximumBytes = defaultMaxTokenBytes
+	}
+	if rawToken == "" || len(rawToken) > maximumBytes {
+		return nil, errors.New("invalid OIDC signature input")
+	}
 	signed, err := jose.ParseSigned(rawToken, set.algorithms)
 	if err != nil {
 		return nil, errors.New("invalid OIDC signature structure")

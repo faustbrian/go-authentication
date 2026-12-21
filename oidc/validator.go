@@ -1,6 +1,7 @@
 // Package oidc provides strict OpenID Connect ID-token authentication using
 // coreos/go-oidc and go-jose with root v3 principals. New performs
-// bounded discovery/initial keys; NewWithKeySet borrows an explicit provider.
+// bounded discovery/initial keys; NewRemoteKeySet exposes that signature
+// collaborator and NewWithKeySet borrows an explicit provider.
 // No package-started background goroutines or Close lifecycle exist. Provider
 // IO/cancellation/concurrency and deployment egress policy remain caller-owned.
 // See docs/specification-decisions.md for the OpenID Connect Core/Discovery 1.0

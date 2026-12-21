@@ -56,6 +56,23 @@ principal, err := validator.ValidateIDToken(ctx, rawIDToken, oidc.TokenBinding{
 
 The compiling examples in this module contain complete imports and setup.
 
+## Shared bounded signing keys
+
+`NewRemoteKeySet(ctx, config)` exposes the same discovery-backed, bounded key
+cache used by `New` as the existing `coreos/go-oidc` `KeySet` interface. Reuse
+that collaborator across command-scoped ID-token validators, or pass it to an
+OAuth/OIDC consumer accepting `VerifySignature(context.Context, string)`.
+It retains synchronized rotation, freshness expiry and retired-key history,
+starts no worker and requires no close operation. The configured HTTP transport
+still owns deployment-specific origin, DNS and address restrictions.
+
+This verifies signatures only, not token issuer, audience, times, nonce or
+hash bindings. Keep the consuming protocol's full ID-token validation; within
+this module use `NewWithKeySet(config, keys)`. Direct calls enforce
+`MaxTokenBytes` and cancellation before parsing, and expose the original signed
+payload only after successful verification. Neither the payload nor tokens
+should be logged.
+
 ## Guarantees and limitations
 
 The [complete guide](docs/reference.md) defines ownership, failure semantics,
