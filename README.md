@@ -29,12 +29,11 @@ graphs are opt-in.
 
 ## Install
 
-Main prepares root `v3.0.0`, which removes the deprecated facades and legacy
-instrumentation contract. Select its major-qualified import path once it is
-published:
+Root v3.1.0 adds the `usage` package for bounded, best-effort recording of
+credential activity. Use the major-qualified import path:
 
 ```sh
-go get github.com/faustbrian/go-authentication/v3@v3.0.0
+go get github.com/faustbrian/go-authentication/v3@v3.1.0
 ```
 
 The independently versioned optional modules compose with root v3 from their
