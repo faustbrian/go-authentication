@@ -5,6 +5,11 @@ this project follows Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- Coalesce credential observations in `usage.Buffer` with bounded admission
+  and restoration of failed writes. Applications own persistence and shutdown.
+
 ### Changed
 
 - Run CI with this repository's own `scripts/check.sh` and standard
