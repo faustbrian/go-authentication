@@ -5,10 +5,15 @@ this project follows Semantic Versioning.
 
 ## Unreleased
 
+## 3.1.0 - 2026-12-31
+
 ### Added
 
 - Coalesce credential observations in `usage.Buffer` with bounded admission
   and restoration of failed writes. Applications own persistence and shutdown.
+- Add typed identity proofs, opaque one-time and recovery codes, and the
+  authority that verifies signed sign-in and reauthentication evidence.
+  Keep original freshness, credential versions and authority provenance.
 
 ### Changed
 
@@ -19,12 +24,6 @@ this project follows Semantic Versioning.
   `packages.json`, the golib Makefile targets, the cspell setup, the API
   text baselines, `verification/package.mk`, the root-qualification job
   and the `.verification` evidence are removed.
-
-### Added
-
-- Add typed identity proofs, opaque one-time and recovery codes, and the
-  authority that verifies signed sign-in and reauthentication evidence.
-  Keep original freshness, credential versions and authority provenance.
 
 ## 3.0.0 - 2026-10-23
 
