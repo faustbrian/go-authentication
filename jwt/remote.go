@@ -127,6 +127,33 @@ type remoteRefreshFlight struct {
 	err  error
 }
 
+// NewRemoteValidator validates the JWT policy before opening one remote JWK
+// cache. Leave Config.KeySet and Config.Provider unset. A conflicting source,
+// including a typed nil provider, returns authentication.ErrInvalidConfiguration.
+// The options and initialization context follow NewRemote. A failure returns
+// neither object. On success the validator borrows the returned Remote; its
+// owner must call Shutdown when all users have finished.
+func NewRemoteValidator(
+	ctx context.Context,
+	rawURL string,
+	policy Config,
+	options ...RemoteOption,
+) (*Validator, *Remote, error) {
+	if policy.KeySet != nil || policy.Provider != nil {
+		return nil, nil, fmt.Errorf("%w: remote JWT key source", authentication.ErrInvalidConfiguration)
+	}
+	validator, err := newValidator(policy, true)
+	if err != nil {
+		return nil, nil, err
+	}
+	remote, err := NewRemote(ctx, rawURL, options...)
+	if err != nil {
+		return nil, nil, err
+	}
+	validator.provider = remote
+	return validator, remote, nil
+}
+
 // NewRemote registers and initially fetches one exact JWK URL. The caller owns
 // the returned provider and must call Shutdown. Require a nonnil context; the
 // initialization timeout defaults to ten seconds and does not own later cache
@@ -458,6 +485,14 @@ func validateRemoteJWKBody(encoded []byte, maximum int) error {
 		return errors.New("remote JWK response is invalid")
 	}
 	return nil
+}
+
+// Readiness checks whether the current cached key set can be read. It does
+// not fetch new keys, establish freshness or authorize a credential. It has
+// the same cancellation, concurrency and shutdown behavior as KeySet.
+func (r *Remote) Readiness(ctx context.Context) error {
+	_, err := r.KeySet(ctx)
+	return err
 }
 
 // KeySet returns a detached JSON-reparsed copy of the current cached JWK set;

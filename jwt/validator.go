@@ -111,8 +111,14 @@ type Validator struct {
 // panics and noncooperative blocking are not contained. Validator owns no
 // provider shutdown; reuse requires collaborator concurrency safety.
 func New(configuration Config) (*Validator, error) {
+	return newValidator(configuration, !isNilProvider(configuration.Provider))
+}
+
+// The remote constructor checks the entire policy before fetching any keys.
+// It binds its provider before returning the private validator to the caller.
+func newValidator(configuration Config, providerConfigured bool) (*Validator, error) {
 	applyDefaults(&configuration)
-	algorithms, err := validateConfig(configuration)
+	algorithms, err := validateConfig(configuration, providerConfigured)
 	if err != nil {
 		return nil, err
 	}
@@ -399,9 +405,8 @@ func applyDefaults(configuration *Config) {
 	}
 }
 
-func validateConfig(configuration Config) (map[string]struct{}, error) {
+func validateConfig(configuration Config, providerConfigured bool) (map[string]struct{}, error) {
 	keySetConfigured := configuration.KeySet != nil
-	providerConfigured := !isNilProvider(configuration.Provider)
 	validKeySource := validConfiguredKeySource(configuration, keySetConfigured, providerConfigured)
 	if slices.Contains([]bool{
 		configuration.Issuer != "", configuration.Audience != "", configuration.Clock != nil,

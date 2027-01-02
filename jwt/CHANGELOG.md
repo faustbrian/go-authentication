@@ -2,6 +2,14 @@
 
 All notable changes to this module are documented here.
 
+## 2.1.0 - 2027-01-02
+
+### Added
+
+- Open a validator and its remote key cache together with
+  `NewRemoteValidator`. Invalid policy fails before network access.
+  `Remote.Readiness` checks the same cache without forcing a refresh.
+
 ## 2.0.0 - 2026-10-28
 
 ### Changed

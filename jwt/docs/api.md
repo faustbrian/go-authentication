@@ -37,6 +37,15 @@ without admitting provider work.
 
 ## Remote provider
 
+`NewRemoteValidator(ctx, url, policy, options...)` returns a validator and
+the single remote it borrows. Omit both key sources from the policy. Policy
+validation precedes network access. No resource is returned on failure.
+Canceling the initialization context after success does not stop the cache.
+
+Use `remote.Readiness(ctx)` to check cache access, not key freshness or
+endpoint health. Drain authentication calls before `remote.Shutdown(ctx)`.
+Do not use the validator after shutdown.
+
 `NewRemote` completes successful initialization with exactly one bounded fetch,
 starts a provider-owned cache, and returns a `KeyProvider`. The caller must
 call `Shutdown`.
