@@ -25,6 +25,76 @@ import (
 	"github.com/lestrrat-go/jwx/v3/jwk"
 )
 
+func TestRemoteValidatorOwnsOneKeySource(t *testing.T) {
+	t.Parallel()
+	keys, signer := rsaKeys(t, "service", jwa.RS256())
+	state := &jwkServerState{body: marshalJWKSet(t, keys)}
+	server := httptest.NewServer(http.HandlerFunc(state.serveHTTP))
+	t.Cleanup(server.Close)
+
+	policy := authjwt.Config{
+		Issuer: "https://issuer.example.test", Audience: "orders",
+		Algorithms: []jwa.SignatureAlgorithm{jwa.RS256()}, Clock: authtest.NewClock(jwtNow),
+	}
+	open := func(ctx context.Context, config authjwt.Config) (*authjwt.Validator, *authjwt.Remote, error) {
+		return authjwt.NewRemoteValidator(ctx, server.URL, config, authjwt.WithInsecureHTTP())
+	}
+	static, dynamic, invalid := policy, policy, policy
+	static.KeySet = keys
+	dynamic.Provider = (*authjwt.Remote)(nil)
+	invalid.Algorithms = nil
+	for _, config := range []authjwt.Config{static, dynamic, invalid} {
+		if validator, remote, err := open(t.Context(), config); !errors.Is(err, authentication.ErrInvalidConfiguration) || validator != nil || remote != nil {
+			t.Fatalf("invalid policy published resources or lost configuration error: %v", err)
+		}
+	}
+	if state.requests.Load() != 0 {
+		t.Fatal("invalid configuration reached the key server")
+	}
+	start, cancel := context.WithCancel(t.Context())
+	cancel()
+	if validator, remote, err := open(start, policy); !errors.Is(err, context.Canceled) || validator != nil || remote != nil {
+		t.Fatalf("canceled acquisition: %v", err)
+	}
+	ctx, finish := context.WithCancel(t.Context())
+	defer finish()
+	validator, remote, err := open(ctx, policy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := shutdownRemote(t, remote); err != nil {
+			t.Error(err)
+		}
+	})
+	finish()
+	requests := state.requests.Load()
+	state.set(nil, http.StatusServiceUnavailable)
+	if err := remote.Readiness(t.Context()); err != nil {
+		t.Fatalf("cached readiness during issuer outage: %v", err)
+	}
+	if state.requests.Load() != requests {
+		t.Fatal("readiness contacted the issuer")
+	}
+	claims := map[string]any{
+		"sub": "service", "iss": policy.Issuer, "aud": policy.Audience,
+		"iat": jwtNow, "exp": jwtNow.Add(time.Hour),
+	}
+	credential := authentication.NewBearerCredential(signedToken(t, signer, jwa.RS256(), claims))
+	if _, err := validator.Authenticate(t.Context(), credential); err != nil {
+		t.Fatalf("authentication after startup context ended: %v", err)
+	}
+	if err := shutdownRemote(t, remote); err != nil {
+		t.Fatal(err)
+	}
+	if err := remote.Readiness(t.Context()); !errors.Is(err, authentication.ErrInvalidConfiguration) {
+		t.Fatalf("readiness after shutdown: %v", err)
+	}
+	if _, err := validator.Authenticate(t.Context(), credential); err == nil {
+		t.Fatal("validator retained another key source after shutdown")
+	}
+}
+
 func TestRemoteJWKRotationAndIssuerOutage(t *testing.T) {
 	t.Parallel()
 

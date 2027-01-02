@@ -8,7 +8,7 @@ providers, issue tokens, manage sessions, or make authorization decisions.
 ## Install
 
 ```sh
-go get github.com/faustbrian/go-authentication/jwt/v2@v2.0.0
+go get github.com/faustbrian/go-authentication/jwt/v2@v2.1.0
 ```
 
 Version 2 composes with root v3 (`github.com/faustbrian/go-authentication/v3`).
@@ -37,8 +37,10 @@ if err != nil {
 principal, err := validator.ValidateBearer(ctx, compactToken)
 ```
 
-When using remote keys, the caller owns the returned `Remote` and must call
-`Shutdown(ctx)` with a bounded context.
+For remote keys, call `NewRemoteValidator(ctx, url, policy, options...)`
+with neither `KeySet` nor `Provider` set. The caller owns the returned
+`Remote`. Use `Readiness(ctx)` to check cached key access, then call
+`Shutdown(ctx)` with a bounded context after the last user has finished.
 
 The compiling examples in this module contain complete imports and setup.
 
